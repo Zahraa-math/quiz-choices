@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار اختيارات — طبيعة العلم وتغيرات الأرض</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0f766e;
+      --border: #cbd5e1;
+      --ok-bg: #dcfce7;
+      --ok-bd: #15803d;
+      --bad-bg: #fee2e2;
+      --bad-bd: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 14px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      background: #e6f4f1;
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    h1 { font-size: 20px; margin: 0 0 18px; line-height: 1.5; }
+    .opt {
+      width: 100%;
+      text-align: right;
+      padding: 13px 16px;
+      margin: 8px 0;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .opt:hover:not(:disabled) { border-color: var(--accent); background: #f8fafc; }
+    .opt.correct { background: var(--ok-bg); border-color: var(--ok-bd); font-weight: 700; }
+    .opt.wrong { background: var(--bad-bg); border-color: var(--bad-bd); }
+    .bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    button.btn {
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .summary { font-size: 18px; font-weight: 700; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="meta">
+      <span class="badge" id="chapter"></span>
+      <span id="progress"></span>
+    </div>
+    <h1 id="question"></h1>
+    <div id="options"></div>
+    <div class="bar">
+      <div id="feedback"></div>
+      <button class="btn" id="nextBtn" disabled>السؤال التالي</button>
+    </div>
+    <div class="summary" id="summary"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        chapter: "الفصل الأول: طبيعة العلم",
+        q: "أي الإجراءات التالية ينبغي اتباعها للتحقق من صحة نتائج التجربة؟",
+        options: ["إجراء عدة محاولات", "التحيز في الإجراءات", "اختيار فرضيتين", "تعميم النتائج"],
+        answer: 0
+      },
+      {
+        chapter: "الفصل الأول: طبيعة العلم",
+        q: "ما الذي تستند إليه في توقع ما يحدث في تجربة ما؟",
+        options: ["العينة الضابطة", "التقنية", "المعرفة السابقة", "عدد المحاولات"],
+        answer: 2
+      },
+      {
+        chapter: "الفصل الأول: طبيعة العلم",
+        q: "أي مما يأتي يقلق العلماء أكثر عندما يستخدمون الإنترنت؟",
+        options: ["دقة المعلومات وصحتها", "توافر المعلومات", "السرعة", "اللغة"],
+        answer: 0
+      },
+      {
+        chapter: "الفصل الأول: طبيعة العلم",
+        q: "استخدام أنواع مختلفة من المضادات الحيوية في تجربة على البكتيريا مثال على:",
+        options: ["العينة الضابطة", "التحيز", "الفرضية", "المتغير المستقل"],
+        answer: 3
+      },
+      {
+        chapter: "الفصل الأول: طبيعة العلم",
+        q: "في أي العمليات الآتية تُستخدم الحواسيب في العلم؟",
+        options: ["تحليل البيانات", "التواصل مع العلماء الآخرين", "عمل النماذج", "جميع ما ذكر"],
+        answer: 3
+      },
+      {
+        chapter: "الفصل الأول: طبيعة العلم",
+        q: "استخدام الحاسوب في عمل صورة ثلاثية الأبعاد لبناء معيّن يُعدّ مثالًا على:",
+        options: ["عمل النموذج", "المتغير التابع", "العينة الضابطة", "وضع الفرضية"],
+        answer: 0
+      },
+      {
+        chapter: "الفصل الأول: طبيعة العلم",
+        q: "أي المهارات الآتية يستخدمها العلماء عندما يضعون توقعًا يمكن اختباره؟",
+        options: ["الافتراض", "أخذ القياسات", "الاستنتاج", "عمل نماذج"],
+        answer: 0
+      },
+      {
+        chapter: "الفصل الأول: طبيعة العلم",
+        q: "أي مما يأتي يمثل الخطوة الأولى للبحث عن حل مشكلة ما؟",
+        options: ["تحليل البيانات", "تحديد المشكلة", "استخلاص النتائج", "اختبار الفرضية"],
+        answer: 1
+      },
+      {
+        chapter: "الفصل الأول: طبيعة العلم",
+        q: "أي مما يأتي يصف العامل الذي لا يتغير في التجربة؟",
+        options: ["الفرضية", "الثابت", "التابع", "المستقل"],
+        answer: 1
+      },
+      {
+        chapter: "الفصل الثاني: تغيرات الأرض",
+        q: "أي أنواع حركات حدود الصفائح الآتية كوّنت بركان جبل مار الدرعي؟",
+        options: ["المتباعدة", "الانهدام", "الجانبية", "المتقاربة"],
+        answer: 0
+      },
+      {
+        chapter: "الفصل الثاني: تغيرات الأرض",
+        q: "أي مما يأتي يُعد من أكبر أنواع البراكين، وذو امتداد واسع، وجوانبه قليلة الانحدار؟",
+        options: ["البراكين الدرعية", "البراكين المركبة", "البراكين المخروطية", "قبة اللابة"],
+        answer: 0
+      },
+      {
+        chapter: "الفصل الثاني: تغيرات الأرض",
+        q: "ما سبب تكون براكين جزر هاواي؟",
+        options: ["منطقة الانهدام", "البقعة الساخنة", "حدود الصفائح المتباعدة", "حدود الصفائح المتقاربة"],
+        answer: 1
+      },
+      {
+        chapter: "الفصل الثاني: تغيرات الأرض",
+        q: "أي أنواع اللابة الآتية تنساب بسهولة؟",
+        options: ["الغنية بالسليكا", "البازلتية", "المركبة", "الناعمة"],
+        answer: 1
+      },
+      {
+        chapter: "الفصل الثاني: تغيرات الأرض",
+        q: "أي أنواع البراكين الآتية يتكوّن من تعاقب طفوح من اللابة والمقذوفات البركانية؟",
+        options: ["الدرعية", "قبة اللابة", "المخروطية", "المركبة"],
+        answer: 3
+      },
+      {
+        chapter: "الفصل الثاني: تغيرات الأرض",
+        q: "أي الموجات الزلزالية الآتية ينتقل في الأرض بسرعة أكبر؟",
+        options: ["الموجات الأولية", "الموجات الثانوية", "الموجات السطحية", "تسونامي"],
+        answer: 0
+      },
+      {
+        chapter: "الاختبار المقنن — الوحدة الأولى",
+        q: "العامل الذي يتم قياسه خلال التجربة هو:",
+        options: ["الفرضية", "المتغير التابع", "المتغير المستقل", "العينة الضابطة"],
+        answer: 1
+      },
+      {
+        chapter: "الاختبار المقنن — الوحدة الأولى",
+        q: "ما الاسم الذي يطلق على البحث العلمي الذي يعتمد الملاحظة للإجابة عن الأسئلة؟",
+        options: ["البحث الوصفي", "البحث التحليلي", "البحث التجريبي", "البحث التقني"],
+        answer: 0
+      },
+      {
+        chapter: "الاختبار المقنن — الوحدة الأولى",
+        q: "أي مما يأتي يصف الصدع؟",
+        options: [
+          "نقطة على السطح فوق البؤرة",
+          "سطح تتكسر عليه الصخور وتحدث على امتداده إزاحة",
+          "نقطة بدأت عندها الإزاحة",
+          "عودة الصخر إلى وضعه الأصلي"
+        ],
+        answer: 1
+      }
+    ];
+
+    let index = 0;
+    let score = 0;
+    const chapterEl = document.getElementById("chapter");
+    const progressEl = document.getElementById("progress");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const summaryEl = document.getElementById("summary");
+
+    function renderQuestion() {
+      const item = questions[index];
+      chapterEl.textContent = item.chapter;
+      progressEl.textContent = `السؤال ${index + 1} من ${questions.length}`;
+      questionEl.textContent = item.q;
+      optionsEl.innerHTML = "";
+      feedbackEl.textContent = "";
+      nextBtn.disabled = true;
+      nextBtn.textContent = index === questions.length - 1 ? "عرض النتيجة" : "السؤال التالي";
+
+      item.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt";
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(i, btn);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(chosen, btn) {
+      const item = questions[index];
+      const allBtns = [...optionsEl.children];
+      allBtns.forEach(b => b.disabled = true);
+
+      if (chosen === item.answer) {
+        btn.classList.add("correct");
+        score++;
+        feedbackEl.textContent = "إجابة صحيحة";
+      } else {
+        btn.classList.add("wrong");
+        allBtns[item.answer].classList.add("correct");
+        feedbackEl.textContent = `الإجابة الصحيحة: ${item.options[item.answer]}`;
+      }
+      nextBtn.disabled = false;
+    }
+
+    nextBtn.onclick = () => {
+      index++;
+      if (index < questions.length) {
+        renderQuestion();
+      } else {
+        chapterEl.textContent = "انتهى الاختبار";
+        progressEl.textContent = "";
+        questionEl.textContent = "النتيجة النهائية";
+        optionsEl.innerHTML = "";
+        feedbackEl.textContent = "";
+        nextBtn.style.display = "none";
+        summaryEl.innerHTML = `درجتك: ${score} من ${questions.length}<br><br><button class="btn" onclick="location.reload()">إعادة الاختبار</button>`;
+      }
+    };
+
+    renderQuestion();
+  </script>
+</body>
+</html>
